@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import PosterCard from "./PosterCard";
+import WatchTogether from "./WatchTogether";
 import { useFavorites } from "./FavoritesProvider";
 import { SAMPLE_FRIEND } from "@/lib/sampleFriend";
 import { sharedTitles, compatibility } from "@/lib/match";
@@ -42,6 +43,8 @@ export default function CompareView() {
         items={shared}
         empty="No shared titles yet."
       />
+
+      <WatchTogether listA={favorites} listB={friend.picks} />
 
       <div className="grid gap-12 lg:grid-cols-2">
         <PosterSection title="You" items={favorites} />
