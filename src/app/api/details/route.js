@@ -2,7 +2,7 @@
 // the TMDB collection it belongs to (movies only) and the studios that made it.
 // Used to keep "Watch together" from filling up with one franchise.
 
-const MAX_IDS = 40;
+const MAX_IDS = 50;
 
 export async function GET(request) {
     const ids = (request.nextUrl.searchParams.get("ids") ?? "")

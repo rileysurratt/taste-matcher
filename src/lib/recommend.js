@@ -24,7 +24,9 @@ export function reasonFor(item, profileA, profileB, sourceTitle){
         }
     }
 
-    const because = sourceTitle ? ` · because of ${sourceTitle}` : "";
+    const because = sourceTitle
+        ? ` · because of ${sourceTitle}`
+        : item.source === "discover" ? " · highly rated" : "";
     if(!best) return `Something new for both of you${because}`;
     return `You both love ${LABELS[best] ?? best}${because}`;
 }
@@ -107,4 +109,44 @@ export function onePerFranchise(ranked, detailsById, limit = 12){
         if(kept.length === limit) break;
     }
     return kept;
+}
+
+
+// ---- Discover ----
+
+// The genres both people like most, best first: ranked by the smaller of the
+// two counts, so a genre only one person likes never makes the cut.
+export function sharedTopGenres(listA, listB, n = 3){
+    const profileA = genreProfile(listA);
+    const profileB = genreProfile(listB);
+
+    return Object.keys(profileA)
+    .map((genre) => ({ genre, both: Math.min(profileA[genre], profileB[genre] ?? 0) }))
+    .filter(({ both }) => both > 0)
+    .sort((a, b) => b.both - a.both)
+    .slice(0, n)
+    .map(({ genre }) => genre);
+}
+
+// Blend two ranked lists: after every `every - 1` items from `main`, take one
+// from `extra`. When one list runs out the rest of the other follows.
+// Titles in both lists only appear once, at their first spot.
+export function interleave(main, extra, every = 3){
+    const out = [];
+    const seen = new Set();
+    let m = 0;
+    let e = 0;
+
+    function take(item){
+        if(seen.has(item.id)) return;
+        seen.add(item.id);
+        out.push(item);
+    }
+
+    while(m < main.length || e < extra.length){
+        const extraTurn = (out.length + 1) % every === 0;
+        if((extraTurn && e < extra.length) || m >= main.length) take(extra[e++]);
+        else take(main[m++]);
+    }
+    return out;
 }
