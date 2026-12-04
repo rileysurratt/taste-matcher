@@ -12,10 +12,17 @@ import { rankRecommendations, onePerFranchise } from "@/lib/recommend";
 const CHECK = 40;
 const SHOW = 12;
 
+const TYPES = [
+  { value: "either", label: "Either" },
+  { value: "movie", label: "Movies" },
+  { value: "tv", label: "Shows" },
+];
+
 export default function WatchTogether({ listA, listB }) {
   const [candidates, setCandidates] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | done | error
   const [details, setDetails] = useState({ key: "", byId: {} });
+  const [type, setType] = useState("either"); // either | movie | tv
 
   // only refetch when the set of picks changes, not on every render
   const ids = [...new Set([...listA, ...listB].map((item) => item.id))].sort();
@@ -51,7 +58,9 @@ export default function WatchTogether({ listA, listB }) {
     };
   }, [idsKey]);
 
-  const top = status === "done" ? rankRecommendations(candidates, listA, listB, CHECK) : [];
+  // filter by type before ranking, so the top 40 are all the kind you asked for
+  const pool = type === "either" ? candidates : candidates.filter((item) => item.type === type);
+  const top = status === "done" ? rankRecommendations(pool, listA, listB, CHECK) : [];
   const topKey = top.map((item) => item.id).join(",");
 
   // look up collections + studios for the top candidates
@@ -77,7 +86,25 @@ export default function WatchTogether({ listA, listB }) {
 
   return (
     <section>
-      <h2 className="text-2xl font-semibold tracking-[-0.04em]">Watch together</h2>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-2xl font-semibold tracking-[-0.04em]">Watch together</h2>
+
+        {/* Movie / Show / Either */}
+        <div className="flex gap-3">
+          {TYPES.map((option) => (
+            <button
+              key={option.value}
+              onClick={() => setType(option.value)}
+              aria-pressed={type === option.value}
+              className={`h-10 rounded-[20px] px-7 text-sm font-medium transition ${
+                type === option.value ? "bg-purple" : "border border-line hover:border-muted"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {loading && (
         <div className="mt-4 flex items-center gap-3 text-sm text-muted">
@@ -91,7 +118,11 @@ export default function WatchTogether({ listA, listB }) {
       )}
 
       {status === "done" && topKey === "" && (
-        <p className="mt-3 text-sm text-muted">No recommendations yet. Add a few more picks.</p>
+        <p className="mt-3 text-sm text-muted">
+          {type === "either"
+            ? "No recommendations yet. Add a few more picks."
+            : `No ${type === "tv" ? "shows" : "movies"} to suggest yet. Try Either, or add a few ${type === "tv" ? "shows" : "movies"} to your picks.`}
+        </p>
       )}
 
       {ranked.length > 0 && (
