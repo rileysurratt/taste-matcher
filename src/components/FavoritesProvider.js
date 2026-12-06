@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { MAX_TOP_GENRES } from "@/lib/genres";
+import { toggleGenreIn, toggleTopGenreIn } from "@/lib/genres";
 
 
 // One shared Favorites list for entire app - any  component can call
-// useFavorites() and modify the list
-const FavoritesContext = createContext(null);
+// useFavorites() and modify the list.
+// Rooms provide the same context, backed by Supabase (see RoomView).
+export const FavoritesContext = createContext(null);
 
 export default function FavoritesProvider({ children }) {
     const [favorites, setFavorites] = useState([]);
@@ -31,21 +32,12 @@ export default function FavoritesProvider({ children }) {
 
     // pick a genre (as "also like"), or unpick it completely if it's already picked
     function toggleGenre(genre){
-        setGenres(({ top, also }) =>
-        top.includes(genre) || also.includes(genre)
-        ? { top: top.filter((g) => g !== genre), also: also.filter((g) => g !== genre) }
-        : { top, also: [...also, genre] });
+        setGenres((current) => toggleGenreIn(current, genre));
     }
 
     // star or unstar a picked genre; once 3 are starred, unstar one to star another
     function toggleTopGenre(genre){
-        setGenres(({ top, also }) => {
-            if (top.includes(genre)) {
-                return { top: top.filter((g) => g !== genre), also: [...also, genre] };
-            }
-            if (top.length >= MAX_TOP_GENRES) return { top, also };
-            return { top: [...top, genre], also: also.filter((g) => g !== genre) };
-        });
+        setGenres((current) => toggleTopGenreIn(current, genre));
     }
 
     return (

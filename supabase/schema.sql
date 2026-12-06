@@ -30,3 +30,23 @@ create policy "Anyone can remove favorites" on favorites for delete to anon usin
 -- Let the app's public (anon) key use the tables; the policies above still decide which rows
 grant select, insert on rooms to anon;
 grant select, insert, delete on favorites to anon;
+-- #8: who is in each room, and the genres they picked
+create table members (
+  id bigint generated always as identity primary key,
+  room_id text not null references rooms(id) on delete cascade,
+  name text not null,
+  genres jsonb not null default '{"top": [], "also": []}',  -- { top: [...], also: [...] }
+  created_at timestamptz not null default now(),
+  unique (room_id, name)
+);
+
+alter table members enable row level security;
+
+create policy "Anyone can read members"   on members for select to anon using (true);
+create policy "Anyone can join rooms"     on members for insert to anon with check (true);
+create policy "Anyone can update genres"  on members for update to anon using (true) with check (true);
+
+grant select, insert, update on members to anon;
+
+-- Live updates: tell Supabase Realtime to send changes to these tables
+alter publication supabase_realtime add table members, favorites;

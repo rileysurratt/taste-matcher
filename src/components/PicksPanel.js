@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useFavorites } from "./FavoritesProvider";
 import { useRouter } from "next/navigation";
-import { GENRE_OPTIONS, MAX_TOP_GENRES, MIN_GENRES, genreCount, genreLabel } from "@/lib/genres";
+import { MIN_GENRES, genreCount } from "@/lib/genres";
+import GenreChips from "./GenreChips";
 
 const WORDS = [
   "No",
@@ -21,9 +22,11 @@ const WORDS = [
 const MIN_PICKS = 3;
 
 // "Your picks" panel is designed in Figma
+// title: heading text. findMatches: show the "Find matches" button (off inside a room,
+// where matching happens live on the same page)
 
-export default function PicksPanel() {
-  const { favorites, removeFavorite, genres, toggleGenre, toggleTopGenre } = useFavorites();
+export default function PicksPanel({ title = "Your Picks", findMatches = true }) {
+  const { favorites, removeFavorite, genres } = useFavorites();
   const router = useRouter();
   const count = favorites.length;
   const countWord = WORDS[count] ?? count;
@@ -31,18 +34,19 @@ export default function PicksPanel() {
   const ready = count >= MIN_PICKS && pickedGenres >= MIN_GENRES;
 
   // what's still missing before you can find matches
-  let hint = "Ready when you are.";
+  const goal = findMatches ? "to find your people" : "to see what to watch together";
+  let hint = findMatches ? "Ready when you are." : "You're all set. Keep adding if you like.";
   if (count < MIN_PICKS) {
-    hint = `Add ${MIN_PICKS - count} more favorite${MIN_PICKS - count === 1 ? "" : "s"} to find your people.`;
+    hint = `Add ${MIN_PICKS - count} more favorite${MIN_PICKS - count === 1 ? "" : "s"} ${goal}.`;
   } else if (pickedGenres < MIN_GENRES) {
-    hint = `Pick ${MIN_GENRES - pickedGenres} more genre${MIN_GENRES - pickedGenres === 1 ? "" : "s"} to find your people.`;
+    hint = `Pick ${MIN_GENRES - pickedGenres} more genre${MIN_GENRES - pickedGenres === 1 ? "" : "s"} ${goal}.`;
   }
 
   return (
     <aside className="flex w-full flex-col rounded-[28px] bg-surface p-6 lg:sticky lg:top-6 lg:min-h-[690px] lg:w-[384px] lg:shrink-0">
       <div className="flex items-start justify-between">
         <h2 className="text-[32px] font-semibold leading-10 tracking-[-0.04em]">
-          Your Picks
+          {title}
         </h2>
         <span className="flex h-10 w-14 -rotate-5 items-center justify-center rounded-[20px] bg-lavender text-sm font-medium text-background">
           {String(count).padStart(2, "0")}
@@ -85,54 +89,7 @@ export default function PicksPanel() {
         ))}
       </ul>
 
-      {/* Genres: tap to pick, ★ to make it one of your top 3 */}
-      <div className="mt-8">
-        <p className="text-xs font-medium text-lavender">
-          YOUR GENRES · {pickedGenres} PICKED · {genres.top.length}/{MAX_TOP_GENRES} ★
-        </p>
-        <p className="mt-1 text-xs text-muted">
-          Pick at least {MIN_GENRES}. Star up to {MAX_TOP_GENRES} favorites, they count the most.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {GENRE_OPTIONS.map((genre) => {
-            const isTop = genres.top.includes(genre);
-            const picked = isTop || genres.also.includes(genre);
-            const starsFull = !isTop && genres.top.length >= MAX_TOP_GENRES;
-            return (
-              <div
-                key={genre}
-                className={`flex h-8 items-center rounded-2xl text-xs font-medium capitalize transition ${
-                  isTop
-                    ? "bg-purple"
-                    : picked
-                      ? "border border-purple bg-purple/20"
-                      : "border border-line hover:border-muted"
-                }`}
-              >
-                <button
-                  onClick={() => toggleGenre(genre)}
-                  aria-pressed={picked}
-                  className={`h-full capitalize ${picked ? "pl-3 pr-1" : "px-3"}`}
-                >
-                  {genreLabel(genre)}
-                </button>
-                {picked && (
-                  <button
-                    onClick={() => toggleTopGenre(genre)}
-                    disabled={starsFull}
-                    aria-pressed={isTop}
-                    aria-label={isTop ? `Unstar ${genreLabel(genre)}` : `Star ${genreLabel(genre)}`}
-                    title={starsFull ? `You already starred ${MAX_TOP_GENRES}` : undefined}
-                    className="h-full pl-1 pr-3 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    {isTop ? "★" : "☆"}
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <GenreChips className="mt-8" />
 
       <div className="mt-auto pt-8">
         <p className="text-xs font-medium text-lavender">
@@ -141,13 +98,15 @@ export default function PicksPanel() {
         <p className="mt-2 text-sm font-medium text-muted">
           {hint}
         </p>
-        <button
-          disabled={!ready}
-          onClick={() => router.push("/compare")}
-          className="mt-6 h-12 w-full rounded-3xl bg-purple text-sm font-medium hover:bg-purple/85 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Find matches&nbsp;&nbsp;↗
-        </button>
+        {findMatches && (
+          <button
+            disabled={!ready}
+            onClick={() => router.push("/compare")}
+            className="mt-6 h-12 w-full rounded-3xl bg-purple text-sm font-medium hover:bg-purple/85 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Find matches&nbsp;&nbsp;↗
+          </button>
+        )}
       </div>
     </aside>
   );

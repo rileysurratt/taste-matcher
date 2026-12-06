@@ -12,8 +12,9 @@ const CHIPS = [
 ];
 
 // Search bar + chips + poster on left, "Your Picks panel on right"
+// panel: what goes on the right (defaults to the Your Picks panel; rooms pass their own)
 
-export default function AddFavorites() {
+export default function AddFavorites({ panel = <PicksPanel /> }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searchedFor, setSearchedFor] = useState("");
@@ -142,7 +143,7 @@ export default function AddFavorites() {
         )}
       </div>
 
-      <PicksPanel />
+      {panel}
     </div>
   );
 }

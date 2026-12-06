@@ -55,7 +55,7 @@ export default function Navbar() {
           <Image src="/icons/bell.svg" alt="" width={20} height={21} />
         </button>
         <Link
-          href="/match"
+          href="/room"
           className="hidden h-12 items-center rounded-3xl bg-purple px-6 text-sm font-medium hover:bg-purple/85 sm:flex">
             Start a Match&nbsp;&nbsp;↗
         </Link>
