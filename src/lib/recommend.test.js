@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fitScore, reasonFor, rankRecommendations, franchiseKey, onePerFranchise } from "./recommend.js";
+import { fitScore, reasonFor, rankRecommendations, franchiseKey, onePerFranchise, sharedTopGenres, interleave } from "./recommend.js";
 
 // Fake people and fake candidates
 const you = [
@@ -95,4 +95,32 @@ test("onePerFranchise keeps only the best-ranked title from each franchise", () 
 test("onePerFranchise keeps titles with no details, and respects the limit", () => {
   const ranked = [{ id: "a" }, { id: "x" }, { id: "y" }, { id: "z" }];
   assert.deepEqual(onePerFranchise(ranked, { a: ironMan }, 3).map((item) => item.id), ["a", "x", "y"]);
+});
+
+// ---- Discover ----
+
+test("reason says 'highly rated' for Discover titles", () => {
+  const found = { id: "movie-20", genres: ["scifi"], source: "discover" };
+  assert.equal(reasonFor(found, { scifi: 1 }, { scifi: 1 }), "You both love sci-fi · highly rated");
+});
+
+test("sharedTopGenres ranks genres you both like, and skips ones only one of you likes", () => {
+  // you: scifi 2, drama 1, adventure 1 / friend: scifi 1, mystery 1, drama 1, crime 1
+  assert.deepEqual(sharedTopGenres(you, friend), ["scifi", "drama"]);
+});
+
+test("sharedTopGenres respects n", () => {
+  assert.deepEqual(sharedTopGenres(you, friend, 1), ["scifi"]);
+});
+
+test("interleave gives every third spot to the extra list", () => {
+  const main = ["a", "b", "c", "d"].map((id) => ({ id }));
+  const extra = ["x", "y"].map((id) => ({ id }));
+  assert.deepEqual(interleave(main, extra).map((item) => item.id), ["a", "b", "x", "c", "d", "y"]);
+});
+
+test("interleave keeps going when one list runs out, and skips repeats", () => {
+  const main = [{ id: "a" }];
+  const extra = [{ id: "a" }, { id: "x" }, { id: "y" }];
+  assert.deepEqual(interleave(main, extra).map((item) => item.id), ["a", "x", "y"]);
 });

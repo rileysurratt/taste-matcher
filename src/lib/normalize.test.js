@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalize } from "./normalize.js";
+import { normalize, genreIdsFor } from "./normalize.js";
 
 // Fake TMDB results, shaped like what the real API sends back
 const dune = {
@@ -34,4 +34,15 @@ test("missing date and poster become null instead of crashing", () => {
   assert.equal(bare.year, null);
   assert.equal(bare.poster, null);
   assert.deepEqual(bare.genres, []);
+});
+test("genreIdsFor turns our genre names back into TMDB ids", () => {
+  assert.deepEqual(genreIdsFor(["action", "scifi"], "movie"), [28, 878]);
+});
+
+test("genreIdsFor uses TV's combined genres for shows", () => {
+  assert.deepEqual(genreIdsFor(["action", "scifi", "drama"], "tv"), [18, 10759, 10765]);
+});
+
+test("genreIdsFor skips genres that type doesn't have", () => {
+  assert.deepEqual(genreIdsFor(["horror"], "tv"), []);
 });

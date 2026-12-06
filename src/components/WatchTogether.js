@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from "react";
 import PosterCard from "./PosterCard";
-import { rankRecommendations, onePerFranchise } from "@/lib/recommend";
+import { rankRecommendations, onePerFranchise, sharedTopGenres, interleave } from "@/lib/recommend";
 
-// "Watch together": asks /api/similar about every pick on both lists,
-// ranks the pile so the top titles suit both people, then keeps only
+// "Watch together": asks /api/similar about every pick on both lists, adds
+// top-rated titles from the genres you both like (/api/discover), ranks the pile so the top titles suit both people, then keeps only
 // one title per franchise so it isn't all Marvel
 
 // how many top-ranked titles to check for franchises (extra room for ones we drop)
-const CHECK = 40;
+const CHECK_SIMILAR = 30;
+const CHECK_DISCOVER = 20;
 const SHOW = 12;
 
 const TYPES = [
@@ -27,6 +28,10 @@ export default function WatchTogether({ listA, listB }) {
   // only refetch when the set of picks changes, not on every render
   const ids = [...new Set([...listA, ...listB].map((item) => item.id))].sort();
   const idsKey = ids.join(",");
+  // the genres you both like most, for the Discover search
+  const genresKey = sharedTopGenres(listA, listB).join(",");
+  // only Discover the kinds of titles you actually picked (movies, shows or both)
+  const typesKey = [...new Set([...listA, ...listB].map((item) => item.type))].sort().join(",");
 
   useEffect(() => {
     let cancelled = false;
@@ -34,10 +39,18 @@ export default function WatchTogether({ listA, listB }) {
     async function load() {
       setStatus("loading");
       try {
+        const urls = idsKey.split(",").map((id) => `/api/similar?id=${encodeURIComponent(id)}`);
+        // plus the best-rated movies and shows in the genres you both like
+        if (genresKey) {
+          for (const kind of typesKey.split(",")) {
+            urls.push(`/api/discover?type=${kind}&genres=${genresKey}`);
+          }
+        }
+
         const lists = await Promise.all(
-          idsKey.split(",").map(async (id) => {
-            const res = await fetch(`/api/similar?id=${encodeURIComponent(id)}`);
-            // one bad title shouldn't sink the whole section
+          urls.map(async (url) => {
+            const res = await fetch(url);
+            // one bad request shouldn't sink the whole section
             if (!res.ok) return [];
             const data = await res.json();
             return data.results;
@@ -56,12 +69,20 @@ export default function WatchTogether({ listA, listB }) {
     return () => {
       cancelled = true;
     };
-  }, [idsKey]);
+  }, [idsKey, genresKey, typesKey]);
 
-  // filter by type before ranking, so the top 40 are all the kind you asked for
+  // filter by type before ranking, so the top picks are all the kind you asked for
   const pool = type === "either" ? candidates : candidates.filter((item) => item.type === type);
-  const top = status === "done" ? rankRecommendations(pool, listA, listB, CHECK) : [];
-  const topKey = top.map((item) => item.id).join(",");
+  // rank "people also watched" and Discover separately; Discover gets every
+  // third spot below, otherwise it loses every tie and never shows up
+  const ready = status === "done";
+  const similarTop = ready
+    ? rankRecommendations(pool.filter((item) => item.source !== "discover"), listA, listB, CHECK_SIMILAR)
+    : [];
+  const discoverTop = ready
+    ? rankRecommendations(pool.filter((item) => item.source === "discover"), listA, listB, CHECK_DISCOVER)
+    : [];
+  const topKey = [...new Set([...similarTop, ...discoverTop].map((item) => item.id))].join(",");
 
   // look up collections + studios for the top candidates
   useEffect(() => {
@@ -81,7 +102,18 @@ export default function WatchTogether({ listA, listB }) {
   }, [topKey]);
 
   const detailsReady = topKey !== "" && details.key === topKey;
-  const ranked = detailsReady ? onePerFranchise(top, details.byId, SHOW) : [];
+  // one per franchise within each list first, so dropped titles don't throw
+  // off the 2-to-1 mix, then once more across both (e.g. Marvel in each)
+  const ranked = detailsReady
+    ? onePerFranchise(
+        interleave(
+          onePerFranchise(similarTop, details.byId, CHECK_SIMILAR),
+          onePerFranchise(discoverTop, details.byId, CHECK_DISCOVER)
+        ),
+        details.byId,
+        SHOW
+      )
+    : [];
   const loading = status === "loading" || (topKey !== "" && !detailsReady);
 
   return (
