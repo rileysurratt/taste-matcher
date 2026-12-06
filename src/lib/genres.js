@@ -9,6 +9,24 @@ export function genreCount({ top = [], also = [] } = {}) {
   return top.length + also.length;
 }
 
+// Pick a genre (as "also like"), or unpick it completely if it's already picked.
+// Returns new genres; never changes the old object.
+export function toggleGenreIn({ top = [], also = [] } = {}, genre) {
+  if (top.includes(genre) || also.includes(genre)) {
+    return { top: top.filter((g) => g !== genre), also: also.filter((g) => g !== genre) };
+  }
+  return { top, also: [...also, genre] };
+}
+
+// Star or unstar a genre; once 3 are starred, nothing changes until one is unstarred
+export function toggleTopGenreIn({ top = [], also = [] } = {}, genre) {
+  if (top.includes(genre)) {
+    return { top: top.filter((g) => g !== genre), also: [...also, genre] };
+  }
+  if (top.length >= MAX_TOP_GENRES) return { top, also };
+  return { top: [...top, genre], also: also.filter((g) => g !== genre) };
+}
+
 export const GENRE_OPTIONS = [
   "action", "adventure", "animation", "comedy", "crime", "documentary",
   "drama", "family", "fantasy", "history", "horror", "music",
