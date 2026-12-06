@@ -4,7 +4,8 @@ const POSTER = "https://image.tmdb.org/t/p/w342";
 
 export const SAMPLE_FRIEND = {
   name: "Sam",
-  genres: ["scifi", "drama", "mystery"], // Sam's top 3
+  // Sam's starred top 3, plus a few more genres Sam also likes
+  genres: { top: ["scifi", "drama", "mystery"], also: ["thriller", "comedy"] },
   picks: [
     {
       id: "movie-438631",

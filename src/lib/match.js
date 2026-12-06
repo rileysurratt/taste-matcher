@@ -7,15 +7,21 @@ export function sharedTitles(listA, listB){
 }
 
 
-// A genre someone picked as one of their top 3 counts as much as this many titles
-export const PICK_WEIGHT = 3;
+// A starred top genre counts as much as 3 titles; an "also like" genre as much as 1
+export const TOP_WEIGHT = 3;
+export const ALSO_WEIGHT = 1;
 
-// Count how often each genre shows up { scifi: 3, drama: 1}
-// plus PICK_WEIGHT for each genre in `picked` (their chosen top genres)
-export function genreProfile(list, picked = []){
+// Count how often each genre shows up { scifi: 3, drama: 1 }
+// plus the genres someone picked: { top: [...], also: [...] }
+export function genreProfile(list, picked = {}){
+    const { top = [], also = [] } = picked;
     const counts = {};
-    for(const genre of picked){
-        counts[genre] = (counts[genre] ?? 0) + PICK_WEIGHT;
+
+    for(const genre of top){
+        counts[genre] = (counts[genre] ?? 0) + TOP_WEIGHT;
+    }
+    for(const genre of also){
+        counts[genre] = (counts[genre] ?? 0) + ALSO_WEIGHT;
     }
 
     for(const item of list){
@@ -49,8 +55,8 @@ export function cosineSimilarity(profileA, profileB){
 
 // Compatibility from 0 to 100 
 // 40% = how many titles you share, 60% = how similar your genre taste is
-// pickedA / pickedB = each person's chosen top genres (optional)
-export function compatibility(listA, listB, pickedA = [], pickedB = []){
+// pickedA / pickedB = each person's picked genres { top, also } (optional)
+export function compatibility(listA, listB, pickedA = {}, pickedB = {}){
     if(listA.length === 0 || listB.length === 0) return 0;
 
     const shared = sharedTitles(listA, listB).length;
