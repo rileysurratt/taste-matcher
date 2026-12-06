@@ -57,7 +57,7 @@ export default function Navbar() {
         <Link
           href="/room"
           className="hidden h-12 items-center rounded-3xl bg-purple px-6 text-sm font-medium hover:bg-purple/85 sm:flex">
-            Start a Match&nbsp;&nbsp;↗
+            Rooms&nbsp;&nbsp;↗
         </Link>
       </div>
     </nav>
