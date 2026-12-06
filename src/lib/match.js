@@ -7,10 +7,16 @@ export function sharedTitles(listA, listB){
 }
 
 
-// Count how often each genre shows up { scifi: 3, drama: 1}
+// A genre someone picked as one of their top 3 counts as much as this many titles
+export const PICK_WEIGHT = 3;
 
-export function genreProfile(list){
+// Count how often each genre shows up { scifi: 3, drama: 1}
+// plus PICK_WEIGHT for each genre in `picked` (their chosen top genres)
+export function genreProfile(list, picked = []){
     const counts = {};
+    for(const genre of picked){
+        counts[genre] = (counts[genre] ?? 0) + PICK_WEIGHT;
+    }
 
     for(const item of list){
         for(const genre of item.genres){
@@ -43,12 +49,13 @@ export function cosineSimilarity(profileA, profileB){
 
 // Compatibility from 0 to 100 
 // 40% = how many titles you share, 60% = how similar your genre taste is
-export function compatibility(listA, listB){
+// pickedA / pickedB = each person's chosen top genres (optional)
+export function compatibility(listA, listB, pickedA = [], pickedB = []){
     if(listA.length === 0 || listB.length === 0) return 0;
 
     const shared = sharedTitles(listA, listB).length;
     const titleOverlap = shared / Math.min(listA.length, listB.length);
-    const genreMatch = cosineSimilarity(genreProfile(listA), genreProfile(listB));
+    const genreMatch = cosineSimilarity(genreProfile(listA, pickedA), genreProfile(listB, pickedB));
 
     return Math.round(100 * (0.4 * titleOverlap + 0.6 * genreMatch));
 

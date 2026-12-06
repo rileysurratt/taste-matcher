@@ -49,3 +49,12 @@ test("adding a shared favorite raises the score", () => {
 test("an empty list scores 0", () => {
   assert.equal(compatibility([], [dune]), 0);
 });
+test("picked genres count PICK_WEIGHT each, on top of titles", () => {
+  assert.deepEqual(genreProfile([dune], ["scifi", "crime"]), { scifi: 4, crime: 3, adventure: 1 });
+});
+
+test("picking the same genres raises compatibility", () => {
+  const a = [dune, notebook];
+  const b = [arrival, hangover];
+  assert.ok(compatibility(a, b, ["scifi"], ["scifi"]) > compatibility(a, b));
+});

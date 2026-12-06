@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useFavorites } from "./FavoritesProvider";
 import { useRouter } from "next/navigation";
+import { GENRE_OPTIONS, MAX_TOP_GENRES, genreLabel } from "@/lib/genres";
 
 const WORDS = [
   "No",
@@ -22,7 +23,7 @@ const MIN_PICKS = 3;
 // "Your picks" panel is designed in Figma
 
 export default function PicksPanel() {
-  const { favorites, removeFavorite } = useFavorites();
+  const { favorites, removeFavorite, topGenres, toggleGenre } = useFavorites();
   const router = useRouter();
   const count = favorites.length;
   const countWord = WORDS[count] ?? count;
@@ -73,6 +74,34 @@ export default function PicksPanel() {
           </li>
         ))}
       </ul>
+
+      {/* Top 3 genres */}
+      <div className="mt-8">
+        <p className="text-xs font-medium text-lavender">
+          YOUR TOP GENRES · {topGenres.length}/{MAX_TOP_GENRES}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {GENRE_OPTIONS.map((genre) => {
+            const picked = topGenres.includes(genre);
+            const full = !picked && topGenres.length >= MAX_TOP_GENRES;
+            return (
+              <button
+                key={genre}
+                onClick={() => toggleGenre(genre)}
+                disabled={full}
+                aria-pressed={picked}
+                className={`h-8 rounded-2xl px-3 text-xs font-medium capitalize transition ${
+                  picked
+                    ? "bg-purple"
+                    : "border border-line hover:border-muted disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line"
+                }`}
+              >
+                {genreLabel(genre)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       <div className="mt-auto pt-8">
         <p className="text-xs font-medium text-lavender">

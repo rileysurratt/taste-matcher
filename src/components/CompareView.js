@@ -10,7 +10,7 @@ import { sharedTitles, compatibility } from "@/lib/match";
 // You vs. a sample friend: score, shared titles, both lists side by side
 
 export default function CompareView() {
-  const { favorites } = useFavorites();
+  const { favorites, topGenres } = useFavorites();
   const friend = SAMPLE_FRIEND;
 
   if (favorites.length === 0) {
@@ -25,7 +25,7 @@ export default function CompareView() {
     );
   }
 
-  const score = compatibility(favorites, friend.picks);
+  const score = compatibility(favorites, friend.picks, topGenres, friend.genres);
   const shared = sharedTitles(favorites, friend.picks);
 
   return (
@@ -44,7 +44,12 @@ export default function CompareView() {
         empty="No shared titles yet."
       />
 
-      <WatchTogether listA={favorites} listB={friend.picks} />
+      <WatchTogether
+        listA={favorites}
+        listB={friend.picks}
+        genresA={topGenres}
+        genresB={friend.genres}
+      />
 
       <div className="grid gap-12 lg:grid-cols-2">
         <PosterSection title="You" items={favorites} />
