@@ -1,6 +1,13 @@
-// Genres people can pick as their top 3, and how to show genre names in the UI
+// Genres people can pick, and how to show genre names in the UI
+// Each person's picks look like { top: ["scifi"], also: ["horror", "comedy"] }
 
-export const MAX_TOP_GENRES = 3;
+export const MAX_TOP_GENRES = 3; // at most 3 starred top genres
+export const MIN_GENRES = 3;     // must pick at least 3 genres in total
+
+// how many genres someone picked: { top: [...], also: [...] } -> 5
+export function genreCount({ top = [], also = [] } = {}) {
+  return top.length + also.length;
+}
 
 export const GENRE_OPTIONS = [
   "action", "adventure", "animation", "comedy", "crime", "documentary",

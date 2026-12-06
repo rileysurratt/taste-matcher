@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useFavorites } from "./FavoritesProvider";
 import { useRouter } from "next/navigation";
-import { GENRE_OPTIONS, MAX_TOP_GENRES, genreLabel } from "@/lib/genres";
+import { GENRE_OPTIONS, MAX_TOP_GENRES, MIN_GENRES, genreCount, genreLabel } from "@/lib/genres";
 
 const WORDS = [
   "No",
@@ -23,10 +23,20 @@ const MIN_PICKS = 3;
 // "Your picks" panel is designed in Figma
 
 export default function PicksPanel() {
-  const { favorites, removeFavorite, topGenres, toggleGenre } = useFavorites();
+  const { favorites, removeFavorite, genres, toggleGenre, toggleTopGenre } = useFavorites();
   const router = useRouter();
   const count = favorites.length;
   const countWord = WORDS[count] ?? count;
+  const pickedGenres = genreCount(genres);
+  const ready = count >= MIN_PICKS && pickedGenres >= MIN_GENRES;
+
+  // what's still missing before you can find matches
+  let hint = "Ready when you are.";
+  if (count < MIN_PICKS) {
+    hint = `Add ${MIN_PICKS - count} more favorite${MIN_PICKS - count === 1 ? "" : "s"} to find your people.`;
+  } else if (pickedGenres < MIN_GENRES) {
+    hint = `Pick ${MIN_GENRES - pickedGenres} more genre${MIN_GENRES - pickedGenres === 1 ? "" : "s"} to find your people.`;
+  }
 
   return (
     <aside className="flex w-full flex-col rounded-[28px] bg-surface p-6 lg:sticky lg:top-6 lg:min-h-[690px] lg:w-[384px] lg:shrink-0">
@@ -41,7 +51,7 @@ export default function PicksPanel() {
       <p className="mt-3 text-sm font-medium text-muted">
         {count === 0
           ? "Nothing yet. Tap + on anything you love!"
-          : `${countWord} favorite${count === 1 ? "" : "s"}. A little. but of you.`}
+          : `${countWord} favorite${count === 1 ? "" : "s"}. A little bit of you.`}
       </p>
 
       <ul className="mt-6 flex max-h-[392px] flex-col gap-[26px] overflow-y-auto">
@@ -75,29 +85,50 @@ export default function PicksPanel() {
         ))}
       </ul>
 
-      {/* Top 3 genres */}
+      {/* Genres: tap to pick, ★ to make it one of your top 3 */}
       <div className="mt-8">
         <p className="text-xs font-medium text-lavender">
-          YOUR TOP GENRES · {topGenres.length}/{MAX_TOP_GENRES}
+          YOUR GENRES · {pickedGenres} PICKED · {genres.top.length}/{MAX_TOP_GENRES} ★
+        </p>
+        <p className="mt-1 text-xs text-muted">
+          Pick at least {MIN_GENRES}. Star up to {MAX_TOP_GENRES} favorites, they count the most.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {GENRE_OPTIONS.map((genre) => {
-            const picked = topGenres.includes(genre);
-            const full = !picked && topGenres.length >= MAX_TOP_GENRES;
+            const isTop = genres.top.includes(genre);
+            const picked = isTop || genres.also.includes(genre);
+            const starsFull = !isTop && genres.top.length >= MAX_TOP_GENRES;
             return (
-              <button
+              <div
                 key={genre}
-                onClick={() => toggleGenre(genre)}
-                disabled={full}
-                aria-pressed={picked}
-                className={`h-8 rounded-2xl px-3 text-xs font-medium capitalize transition ${
-                  picked
+                className={`flex h-8 items-center rounded-2xl text-xs font-medium capitalize transition ${
+                  isTop
                     ? "bg-purple"
-                    : "border border-line hover:border-muted disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line"
+                    : picked
+                      ? "border border-purple bg-purple/20"
+                      : "border border-line hover:border-muted"
                 }`}
               >
-                {genreLabel(genre)}
-              </button>
+                <button
+                  onClick={() => toggleGenre(genre)}
+                  aria-pressed={picked}
+                  className={`h-full capitalize ${picked ? "pl-3 pr-1" : "px-3"}`}
+                >
+                  {genreLabel(genre)}
+                </button>
+                {picked && (
+                  <button
+                    onClick={() => toggleTopGenre(genre)}
+                    disabled={starsFull}
+                    aria-pressed={isTop}
+                    aria-label={isTop ? `Unstar ${genreLabel(genre)}` : `Star ${genreLabel(genre)}`}
+                    title={starsFull ? `You already starred ${MAX_TOP_GENRES}` : undefined}
+                    className="h-full pl-1 pr-3 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {isTop ? "★" : "☆"}
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
@@ -108,10 +139,10 @@ export default function PicksPanel() {
           GOOD TASTE TAKES A FEW PICKS
         </p>
         <p className="mt-2 text-sm font-medium text-muted">
-          Add {MIN_PICKS} or more to find your people.
+          {hint}
         </p>
         <button
-          disabled={count < MIN_PICKS}
+          disabled={!ready}
           onClick={() => router.push("/compare")}
           className="mt-6 h-12 w-full rounded-3xl bg-purple text-sm font-medium hover:bg-purple/85 disabled:cursor-not-allowed disabled:opacity-40"
         >

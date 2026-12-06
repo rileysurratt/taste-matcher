@@ -30,8 +30,8 @@ export function reasonFor(item, profileA, profileB, sourceTitle){
     return `You both love ${genreLabel(best)}${because}`;
 }
 
-// genresA / genresB = each person's chosen top genres (optional)
-export function rankRecommendations(candidates, listA, listB, limit = 12, { genresA = [], genresB = [] } = {}){
+// genresA / genresB = each person's picked genres { top, also } (optional)
+export function rankRecommendations(candidates, listA, listB, limit = 12, { genresA = {}, genresB = {} } = {}){
     // Titles either person already picked shouldn't be recommended
     const alreadyPicked = new Set([...listA, ...listB].map((item) => item.id));
     const profileA = genreProfile(listA, genresA);
@@ -117,7 +117,7 @@ export function onePerFranchise(ranked, detailsById, limit = 12){
 // The genres both people like most, best first: ranked by the smaller of the
 // two counts, so a genre only one person likes never makes the cut.
 // Chosen top genres count extra, so genres you both chose come first.
-export function sharedTopGenres(listA, listB, n = 3, { genresA = [], genresB = [] } = {}){
+export function sharedTopGenres(listA, listB, n = 3, { genresA = {}, genresB = {} } = {}){
     const profileA = genreProfile(listA, genresA);
     const profileB = genreProfile(listB, genresB);
 

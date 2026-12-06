@@ -49,12 +49,23 @@ test("adding a shared favorite raises the score", () => {
 test("an empty list scores 0", () => {
   assert.equal(compatibility([], [dune]), 0);
 });
-test("picked genres count PICK_WEIGHT each, on top of titles", () => {
-  assert.deepEqual(genreProfile([dune], ["scifi", "crime"]), { scifi: 4, crime: 3, adventure: 1 });
+test("top genres count 3 each, also-like genres count 1 each", () => {
+  assert.deepEqual(
+    genreProfile([dune], { top: ["scifi"], also: ["crime"] }),
+    { scifi: 4, crime: 1, adventure: 1 }
+  );
 });
 
-test("picking the same genres raises compatibility", () => {
+test("picking the same top genres raises compatibility", () => {
   const a = [dune, notebook];
   const b = [arrival, hangover];
-  assert.ok(compatibility(a, b, ["scifi"], ["scifi"]) > compatibility(a, b));
+  assert.ok(compatibility(a, b, { top: ["scifi"] }, { top: ["scifi"] }) > compatibility(a, b));
+});
+
+test("liking every genre doesn't drown out your top genre", () => {
+  const every = ["action", "comedy", "crime", "drama", "horror", "romance", "thriller"];
+  const profile = genreProfile([], { top: ["scifi"], also: every });
+  for (const genre of every) {
+    assert.ok(profile.scifi > profile[genre], `scifi should beat ${genre}`);
+  }
 });

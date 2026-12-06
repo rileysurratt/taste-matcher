@@ -129,18 +129,18 @@ test("interleave keeps going when one list runs out, and skips repeats", () => {
 
 test("sharedTopGenres puts genres you both chose first", () => {
   // without picks drama is 2nd; both picking crime moves it to the top
-  const picks = { genresA: ["crime"], genresB: ["crime"] };
+  const picks = { genresA: { top: ["crime"] }, genresB: { top: ["crime"] } };
   assert.deepEqual(sharedTopGenres(you, friend, 3, picks)[0], "crime");
 });
 
 test("a genre only one person chose doesn't count as shared", () => {
-  assert.ok(!sharedTopGenres(you, friend, 3, { genresA: ["horror"] }).includes("horror"));
+  assert.ok(!sharedTopGenres(you, friend, 3, { genresA: { top: ["horror"] } }).includes("horror"));
 });
 
 test("chosen genres change which title ranks first", () => {
   const ranked = rankRecommendations([heist, spaceMovie], you, friend, 12, {
-    genresA: ["crime"],
-    genresB: ["crime"],
+    genresA: { top: ["crime"] },
+    genresB: { top: ["crime"] },
   });
   assert.equal(ranked[0].id, "movie-12");
 });

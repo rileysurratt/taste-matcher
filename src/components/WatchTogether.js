@@ -19,8 +19,8 @@ const TYPES = [
   { value: "tv", label: "Shows" },
 ];
 
-// genresA / genresB = each person's chosen top genres
-export default function WatchTogether({ listA, listB, genresA = [], genresB = [] }) {
+// genresA / genresB = each person's picked genres { top, also }
+export default function WatchTogether({ listA, listB, genresA = {}, genresB = {} }) {
   const [candidates, setCandidates] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | done | error
   const [details, setDetails] = useState({ key: "", byId: {} });
