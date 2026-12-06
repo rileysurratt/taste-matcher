@@ -11,7 +11,8 @@ export function fitScore(item, profile){
 
 // One line reason: genre in this title that you BOTH like most,
 // plus the favorite it came from if we know it ("· because of Dune")
-export function reasonFor(item, profileA, profileB, sourceTitle){
+// solo = one person on their own: "You love sci-fi" instead of "You both love sci-fi"
+export function reasonFor(item, profileA, profileB, sourceTitle, solo = false){
     let best = null;
     let bestCount = 0;
 
@@ -26,12 +27,13 @@ export function reasonFor(item, profileA, profileB, sourceTitle){
     const because = sourceTitle
         ? ` · because of ${sourceTitle}`
         : item.source === "discover" ? " · highly rated" : "";
-    if(!best) return `Something new for both of you${because}`;
-    return `You both love ${genreLabel(best)}${because}`;
+    if(!best) return `Something new for ${solo ? "you" : "both of you"}${because}`;
+    return `${solo ? "You love" : "You both love"} ${genreLabel(best)}${because}`;
 }
 
 // genresA / genresB = each person's picked genres { top, also } (optional)
-export function rankRecommendations(candidates, listA, listB, limit = 12, { genresA = {}, genresB = {} } = {}){
+// Solo mode: pass the same list and genres as A and B, plus solo: true for the wording
+export function rankRecommendations(candidates, listA, listB, limit = 12, { genresA = {}, genresB = {}, solo = false } = {}){
     // Titles either person already picked shouldn't be recommended
     const alreadyPicked = new Set([...listA, ...listB].map((item) => item.id));
     const profileA = genreProfile(listA, genresA);
@@ -57,7 +59,7 @@ export function rankRecommendations(candidates, listA, listB, limit = 12, { genr
         votes,
         // use lower of 2 fits so pick has to work for both people
         score: Math.min(fitScore(item, profileA), fitScore(item, profileB)),
-        reason: reasonFor(item, profileA, profileB, titles.get(item.from)),
+        reason: reasonFor(item, profileA, profileB, titles.get(item.from), solo),
     }));
 
     // best score first, if tied the one with recommended more often wins

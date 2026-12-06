@@ -192,15 +192,18 @@ export default function RoomView({ code }) {
             friendItems={itemsOf(friend.name)}
           />
         ) : (
-          // 09 · Waiting for your friend
-          <AddFavorites
-            panel={
-              <div className="flex w-full flex-col gap-4 lg:w-[384px] lg:shrink-0">
-                <PicksPanel title={`Your picks · ${me}`} findMatches={false} />
-                <WaitingPanel onCopy={copyLink} />
-              </div>
-            }
-          />
+          // 09 · Waiting for your friend, plus solo "Picked for you" picks
+          <div className="flex flex-col gap-12">
+            <AddFavorites
+              panel={
+                <div className="flex w-full flex-col gap-4 lg:w-[384px] lg:shrink-0">
+                  <PicksPanel title={`Your picks · ${me}`} findMatches={false} sticky={false} />
+                  <WaitingPanel onCopy={copyLink} copied={copied} />
+                </div>
+              }
+            />
+            <PickedForYou items={myItems} genres={myGenres} />
+          </div>
         )}
       </main>
     </FavoritesContext.Provider>
@@ -248,6 +251,23 @@ function BothIn({ me, myItems, myGenres, friend, friendItems }) {
       </section>
     </div>
   );
+}
+
+// Solo mode: recommendations from just your own list while you wait.
+// Switches to "Watch together" (BothIn) as soon as a friend joins.
+function PickedForYou({ items, genres }) {
+  if (items.length < MIN_FOR_WATCH) {
+    const left = MIN_FOR_WATCH - items.length;
+    return (
+      <section className="rounded-[28px] bg-surface p-8">
+        <h2 className="text-2xl font-semibold tracking-[-0.04em]">Picked for you</h2>
+        <p className="mt-2 text-muted">
+          Add {left} more favorite{left === 1 ? "" : "s"} and we&apos;ll find something for you while you wait.
+        </p>
+      </section>
+    );
+  }
+  return <WatchTogether listA={items} genresA={genres} solo />;
 }
 
 function RetryButton({ onClick }) {

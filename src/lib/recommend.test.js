@@ -144,3 +144,23 @@ test("chosen genres change which title ranks first", () => {
   });
   assert.equal(ranked[0].id, "movie-12");
 });
+
+// ---- Solo mode ----
+
+test("solo reasons talk to one person", () => {
+  const profile = { scifi: 3 };
+  assert.equal(reasonFor(spaceMovie, profile, profile, "Dune", true), "You love sci-fi · because of Dune");
+  assert.equal(reasonFor(romcom, profile, profile, undefined, true), "Something new for you");
+});
+
+test("solo ranking fits your own taste and skips titles you already listed", () => {
+  const mine = [{ id: "movie-1", title: "Arrival", genres: ["scifi", "drama"] }];
+  const genres = { top: ["scifi"] };
+  const ranked = rankRecommendations([romcom, spaceMovie, { ...mine[0] }], mine, mine, 12, {
+    genresA: genres,
+    genresB: genres,
+    solo: true,
+  });
+  assert.deepEqual(ranked.map((item) => item.id), ["movie-10", "movie-11"]);
+  assert.match(ranked[0].reason, /^You love sci-fi/);
+});
