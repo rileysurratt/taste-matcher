@@ -98,8 +98,9 @@ export function NameModal({ code, others, onJoin }) {
   );
 }
 
-// Room / Waiting panel: the dashed seat for your friend
-export function WaitingPanel({ onCopy }) {
+// Room / Waiting panel: the dashed seat for your friend.
+// Uses the same copy action as the share bar; copied = show "Copied!" on the button
+export function WaitingPanel({ onCopy, copied = false }) {
   return (
     <section className="rounded-[28px] border border-dashed border-line p-6">
       <div className="flex items-center gap-4">
@@ -113,8 +114,14 @@ export function WaitingPanel({ onCopy }) {
         <br />
         Send your link to a friend.
       </p>
-      <button onClick={onCopy} className="mt-5 h-12 rounded-3xl bg-elevated px-10 text-sm font-medium hover:bg-line">
-        Copy link
+      <button
+        onClick={onCopy}
+        aria-live="polite"
+        className={`mt-5 h-12 min-w-[140px] rounded-3xl px-10 text-sm font-medium transition ${
+          copied ? "bg-lime text-background" : "bg-elevated hover:bg-line"
+        }`}
+      >
+        {copied ? "Copied!" : "Copy link"}
       </button>
     </section>
   );

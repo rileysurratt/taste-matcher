@@ -15,8 +15,9 @@ export default function Navbar() {
   const pathname = usePathname(); // helps show which page user is on, hightlight link
 
   return (
-    <nav className="mx-auto flex h-22 w-full max-w-[1440px] items-center justify-between px-6 md:px-20">
-      <Link href="/" className="flex items-center gap-3">
+    // 3 columns: logo | links (always centered) | icons + Rooms
+    <nav className="mx-auto grid h-22 w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-6 md:px-20">
+      <Link href="/" className="flex items-center gap-3 justify-self-start">
         <span className="text-[32px] leading-10 text-lavender">◉</span>
         <span className="text-2xl font-semibold tracking-[-0.04em]">
           taste matcher
@@ -40,7 +41,7 @@ export default function Navbar() {
         ))}
       </ul>
 
-      <div className="flex items-center gap-6">
+      <div className="col-start-3 flex items-center gap-6 justify-self-end">
         <Link
           href="/match"
           aria-label="Search"
@@ -56,8 +57,11 @@ export default function Navbar() {
         </button>
         <Link
           href="/room"
-          className="hidden h-12 items-center rounded-3xl bg-purple px-6 text-sm font-medium hover:bg-purple/85 sm:flex">
-            Start a Match&nbsp;&nbsp;↗
+          className={`ml-2 hidden h-12 min-w-[132px] items-center justify-center rounded-3xl px-8 text-sm font-medium sm:flex ${
+            pathname.startsWith("/room") ? "bg-deep text-lavender" : "bg-purple hover:bg-purple/85"
+          }`}
+        >
+          Rooms
         </Link>
       </div>
     </nav>

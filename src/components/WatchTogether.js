@@ -20,7 +20,10 @@ const TYPES = [
 ];
 
 // genresA / genresB = each person's picked genres { top, also }
-export default function WatchTogether({ listA, listB, genresA = {}, genresB = {} }) {
+// solo: just one person ("Picked for you"): leave out listB/genresB and their own picks are used
+export default function WatchTogether({ listA, listB: otherList, genresA = {}, genresB: otherGenres = {}, solo = false }) {
+  const listB = solo ? listA : otherList;
+  const genresB = solo ? genresA : otherGenres;
   const [candidates, setCandidates] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | done | error
   const [details, setDetails] = useState({ key: "", byId: {} });
@@ -30,7 +33,7 @@ export default function WatchTogether({ listA, listB, genresA = {}, genresB = {}
   const ids = [...new Set([...listA, ...listB].map((item) => item.id))].sort();
   const idsKey = ids.join(",");
   // the genres you both like most, for the Discover search
-  const picked = { genresA, genresB };
+  const picked = { genresA, genresB, solo };
   const genresKey = sharedTopGenres(listA, listB, 3, picked).join(",");
   // only Discover the kinds of titles you actually picked (movies, shows or both)
   const typesKey = [...new Set([...listA, ...listB].map((item) => item.type))].sort().join(",");
@@ -121,7 +124,7 @@ export default function WatchTogether({ listA, listB, genresA = {}, genresB = {}
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-2xl font-semibold tracking-[-0.04em]">Watch together</h2>
+        <h2 className="text-2xl font-semibold tracking-[-0.04em]">{solo ? "Picked for you" : "Watch together"}</h2>
 
         {/* Movie / Show / Either */}
         <div className="flex gap-3">
@@ -143,7 +146,7 @@ export default function WatchTogether({ listA, listB, genresA = {}, genresB = {}
       {loading && (
         <div className="mt-4 flex items-center gap-3 text-sm text-muted">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-lavender border-t-transparent" />
-          Finding picks for both of you…
+          {solo ? "Finding picks for you…" : "Finding picks for both of you…"}
         </div>
       )}
 

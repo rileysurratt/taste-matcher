@@ -23,9 +23,10 @@ const MIN_PICKS = 3;
 
 // "Your picks" panel is designed in Figma
 // title: heading text. findMatches: show the "Find matches" button (off inside a room,
-// where matching happens live on the same page)
+// where matching happens live on the same page). sticky: stay in view while the page
+// scrolls (off in rooms, where another panel sits underneath it)
 
-export default function PicksPanel({ title = "Your Picks", findMatches = true }) {
+export default function PicksPanel({ title = "Your Picks", findMatches = true, sticky = true }) {
   const { favorites, removeFavorite, genres } = useFavorites();
   const router = useRouter();
   const count = favorites.length;
@@ -34,7 +35,7 @@ export default function PicksPanel({ title = "Your Picks", findMatches = true })
   const ready = count >= MIN_PICKS && pickedGenres >= MIN_GENRES;
 
   // what's still missing before you can find matches
-  const goal = findMatches ? "to find your people" : "to see what to watch together";
+  const goal = findMatches ? "to find your people" : "to get recommendations";
   let hint = findMatches ? "Ready when you are." : "You're all set. Keep adding if you like.";
   if (count < MIN_PICKS) {
     hint = `Add ${MIN_PICKS - count} more favorite${MIN_PICKS - count === 1 ? "" : "s"} ${goal}.`;
@@ -43,7 +44,11 @@ export default function PicksPanel({ title = "Your Picks", findMatches = true })
   }
 
   return (
-    <aside className="flex w-full flex-col rounded-[28px] bg-surface p-6 lg:sticky lg:top-6 lg:min-h-[690px] lg:w-[384px] lg:shrink-0">
+    <aside
+      className={`flex w-full flex-col rounded-[28px] bg-surface p-6 lg:w-[384px] lg:shrink-0 ${
+        sticky ? "lg:sticky lg:top-6 lg:min-h-[690px]" : ""
+      }`}
+    >
       <div className="flex items-start justify-between">
         <h2 className="text-[32px] font-semibold leading-10 tracking-[-0.04em]">
           {title}
