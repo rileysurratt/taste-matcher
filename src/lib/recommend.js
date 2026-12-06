@@ -1,9 +1,8 @@
 import { genreProfile, cosineSimilarity } from "./match.js";
+import { genreLabel } from "./genres.js";
 
 // Turns a pile of TMDB recs. into ranked "watch together" list
 
-// readable names
-const LABELS = { scifi: "sci-fi", "tv-movie": "TV movies"};
 
 // How one title fits the user's taste 0 to 1
 export function fitScore(item, profile){
@@ -28,14 +27,15 @@ export function reasonFor(item, profileA, profileB, sourceTitle){
         ? ` · because of ${sourceTitle}`
         : item.source === "discover" ? " · highly rated" : "";
     if(!best) return `Something new for both of you${because}`;
-    return `You both love ${LABELS[best] ?? best}${because}`;
+    return `You both love ${genreLabel(best)}${because}`;
 }
 
-export function rankRecommendations(candidates, listA, listB, limit = 12){
+// genresA / genresB = each person's chosen top genres (optional)
+export function rankRecommendations(candidates, listA, listB, limit = 12, { genresA = [], genresB = [] } = {}){
     // Titles either person already picked shouldn't be recommended
     const alreadyPicked = new Set([...listA, ...listB].map((item) => item.id));
-    const profileA = genreProfile(listA);
-    const profileB = genreProfile(listB);
+    const profileA = genreProfile(listA, genresA);
+    const profileB = genreProfile(listB, genresB);
     // id -> title for both lists, so "from: movie-438631" can become "Dune"
     const titles = new Map([...listA, ...listB].map((item) => [item.id, item.title]));
 
@@ -116,9 +116,10 @@ export function onePerFranchise(ranked, detailsById, limit = 12){
 
 // The genres both people like most, best first: ranked by the smaller of the
 // two counts, so a genre only one person likes never makes the cut.
-export function sharedTopGenres(listA, listB, n = 3){
-    const profileA = genreProfile(listA);
-    const profileB = genreProfile(listB);
+// Chosen top genres count extra, so genres you both chose come first.
+export function sharedTopGenres(listA, listB, n = 3, { genresA = [], genresB = [] } = {}){
+    const profileA = genreProfile(listA, genresA);
+    const profileB = genreProfile(listB, genresB);
 
     return Object.keys(profileA)
     .map((genre) => ({ genre, both: Math.min(profileA[genre], profileB[genre] ?? 0) }))

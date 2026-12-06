@@ -19,7 +19,8 @@ const TYPES = [
   { value: "tv", label: "Shows" },
 ];
 
-export default function WatchTogether({ listA, listB }) {
+// genresA / genresB = each person's chosen top genres
+export default function WatchTogether({ listA, listB, genresA = [], genresB = [] }) {
   const [candidates, setCandidates] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | done | error
   const [details, setDetails] = useState({ key: "", byId: {} });
@@ -29,7 +30,8 @@ export default function WatchTogether({ listA, listB }) {
   const ids = [...new Set([...listA, ...listB].map((item) => item.id))].sort();
   const idsKey = ids.join(",");
   // the genres you both like most, for the Discover search
-  const genresKey = sharedTopGenres(listA, listB).join(",");
+  const picked = { genresA, genresB };
+  const genresKey = sharedTopGenres(listA, listB, 3, picked).join(",");
   // only Discover the kinds of titles you actually picked (movies, shows or both)
   const typesKey = [...new Set([...listA, ...listB].map((item) => item.type))].sort().join(",");
 
@@ -77,10 +79,10 @@ export default function WatchTogether({ listA, listB }) {
   // third spot below, otherwise it loses every tie and never shows up
   const ready = status === "done";
   const similarTop = ready
-    ? rankRecommendations(pool.filter((item) => item.source !== "discover"), listA, listB, CHECK_SIMILAR)
+    ? rankRecommendations(pool.filter((item) => item.source !== "discover"), listA, listB, CHECK_SIMILAR, picked)
     : [];
   const discoverTop = ready
-    ? rankRecommendations(pool.filter((item) => item.source === "discover"), listA, listB, CHECK_DISCOVER)
+    ? rankRecommendations(pool.filter((item) => item.source === "discover"), listA, listB, CHECK_DISCOVER, picked)
     : [];
   const topKey = [...new Set([...similarTop, ...discoverTop].map((item) => item.id))].join(",");
 
