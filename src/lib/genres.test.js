@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { genreCount, MIN_GENRES, toggleGenreIn, toggleTopGenreIn } from "./genres.js";
+import { genreCount, MIN_GENRES, toggleGenreIn, toggleTopGenreIn, starGenreIn } from "./genres.js";
 
 test("toggleGenreIn picks a genre as also-like, and unpicks it from either tier", () => {
   const picked = toggleGenreIn({ top: [], also: [] }, "horror");
@@ -33,4 +33,27 @@ test("genreCount is 0 when nothing is picked", () => {
 
 test("the minimum is 3 genres", () => {
   assert.equal(MIN_GENRES, 3);
+});
+
+test("starGenreIn picks and stars an unpicked genre", () => {
+  assert.deepEqual(starGenreIn({ top: [], also: [] }, "drama"), { top: ["drama"], also: [] });
+});
+
+test("starGenreIn moves a picked genre up to the stars", () => {
+  assert.deepEqual(starGenreIn({ top: ["scifi"], also: ["drama", "comedy"] }, "drama"), {
+    top: ["scifi", "drama"],
+    also: ["comedy"],
+  });
+});
+
+test("starGenreIn leaves a starred genre starred", () => {
+  const genres = { top: ["drama"], also: [] };
+  assert.deepEqual(starGenreIn(genres, "drama"), genres);
+});
+
+test("starGenreIn only picks once 3 are starred", () => {
+  assert.deepEqual(starGenreIn({ top: ["a", "b", "c"], also: [] }, "drama"), {
+    top: ["a", "b", "c"],
+    also: ["drama"],
+  });
 });
