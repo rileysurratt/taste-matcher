@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { toggleGenreIn, toggleTopGenreIn } from "@/lib/genres";
+import { toggleGenreIn, toggleTopGenreIn, starGenreIn } from "@/lib/genres";
 
 
 // One shared Favorites list for entire app - any  component can call
@@ -40,8 +40,12 @@ export default function FavoritesProvider({ children }) {
         setGenres((current) => toggleTopGenreIn(current, genre));
     }
 
+    function starGenre(genre){
+        setGenres((current) => starGenreIn(current, genre));
+    }
+
     return (
-        <FavoritesContext.Provider value={{ favorites, isFavorite, toggleFavorite, removeFavorite, genres, toggleGenre, toggleTopGenre }}>
+        <FavoritesContext.Provider value={{ favorites, isFavorite, toggleFavorite, removeFavorite, genres, toggleGenre, toggleTopGenre, starGenre }}>
             {children}
         </FavoritesContext.Provider>
     );

@@ -7,7 +7,7 @@ import PicksPanel from "../PicksPanel";
 import WatchTogether from "../WatchTogether";
 import { loadRoom, joinRoom, addFavorite, removeFavorite, saveGenres, watchRoom } from "@/lib/rooms";
 import { sharedTitles, compatibility } from "@/lib/match";
-import { toggleGenreIn, toggleTopGenreIn } from "@/lib/genres";
+import { toggleGenreIn, toggleTopGenreIn, starGenreIn } from "@/lib/genres";
 import {
   ShareBar,
   NameModal,
@@ -146,6 +146,7 @@ export default function RoomView({ code }) {
     genres: myGenres,
     toggleGenre: (genre) => setMyGenres(toggleGenreIn(myGenres, genre)),
     toggleTopGenre: (genre) => setMyGenres(toggleTopGenreIn(myGenres, genre)),
+    starGenre: (genre) => setMyGenres(starGenreIn(myGenres, genre)),
   };
 
   const header = friend && myMember

@@ -27,6 +27,15 @@ export function toggleTopGenreIn({ top = [], also = [] } = {}, genre) {
   return { top: [...top, genre], also: also.filter((g) => g !== genre) };
 }
 
+// Double-click: make a genre a starred favorite in one go.
+// If 3 are already starred it's just picked, never a 4th star.
+export function starGenreIn({ top = [], also = [] } = {}, genre) {
+  if (top.includes(genre)) return { top, also };
+  const rest = also.filter((g) => g !== genre);
+  if (top.length >= MAX_TOP_GENRES) return { top, also: [...rest, genre] };
+  return { top: [...top, genre], also: rest };
+}
+
 export const GENRE_OPTIONS = [
   "action", "adventure", "animation", "comedy", "crime", "documentary",
   "drama", "family", "fantasy", "history", "horror", "music",
