@@ -4,6 +4,7 @@ import Link from "next/link";
 import PosterCard from "./PosterCard";
 import WatchTogether from "./WatchTogether";
 import { useFavorites } from "./FavoritesProvider";
+import { EmptyState } from "./States";
 import { SAMPLE_FRIEND } from "@/lib/sampleFriend";
 import { sharedTitles, compatibility } from "@/lib/match";
 
@@ -15,13 +16,20 @@ export default function CompareView() {
 
   if (favorites.length === 0) {
     return (
-      <p className="text-muted">
-        You have no picks yet.{" "}
-        <Link href="/match" className="text-lavender underline">
-          Add some first
-        </Link>
-        .
-      </p>
+      <EmptyState
+        sticker
+        title="Nothing to compare yet."
+        action={
+          <Link
+            href="/match"
+            className="mt-6 inline-flex h-12 items-center rounded-3xl bg-purple px-8 text-sm font-medium hover:bg-purple/85"
+          >
+            Add your favorites&nbsp;&nbsp;↗
+          </Link>
+        }
+      >
+        Your next favorite starts with a few of yours.
+      </EmptyState>
     );
   }
 

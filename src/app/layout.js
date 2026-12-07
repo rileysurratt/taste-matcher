@@ -2,6 +2,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import FavoritesProvider from "@/components/FavoritesProvider";
+import Footer from "@/components/Footer";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -21,6 +22,7 @@ export default function RootLayout({ children }) {
         <FavoritesProvider>
           <Navbar />
           {children}
+          <Footer />
         </FavoritesProvider>
       </body>
     </html>

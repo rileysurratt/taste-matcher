@@ -18,6 +18,7 @@ import {
   RoomMessage,
   BackToStart,
 } from "./RoomParts";
+import { Spinner, EmptyState } from "../States";
 
 const NO_GENRES = { top: [], also: [] };
 const MIN_FOR_WATCH = 3; // favorites you need before Watch together shows
@@ -69,14 +70,14 @@ export default function RoomView({ code }) {
   if (!data) {
     return (
       <RoomMessage title="Finding your room…">
-        <span className="mx-auto mt-4 block size-8 animate-spin rounded-full border-2 border-lavender border-t-transparent" />
+        <Spinner label="Pulling up both lists…" className="mt-2 justify-center" />
       </RoomMessage>
     );
   }
 
   if (!data.room) {
     return (
-      <RoomMessage title="This room doesn't exist." action={<BackToStart />}>
+      <RoomMessage eyebrow="404 / PLOT NOT FOUND" title="This room went off-script." action={<BackToStart />}>
         Check the code, or start a new room.
       </RoomMessage>
     );
@@ -155,20 +156,22 @@ export default function RoomView({ code }) {
 
   return (
     <FavoritesContext.Provider value={roomFavorites}>
-      <main className="mx-auto w-full max-w-[1440px] px-6 pb-16 pt-11 md:px-[120px]">
-        <header className="relative mb-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs font-medium uppercase text-lavender">04 / Room {code}</p>
-            <ShareBar url={url} copied={copied} onCopy={copyLink} />
+      <main className="mx-auto w-full max-w-[1440px] px-5 pb-16 pt-6 md:px-[120px] md:pt-11">
+        <header className="relative mb-6 md:mb-8">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-xs font-medium uppercase text-lavender">
+              04 / Room<span className="hidden md:inline"> {code}</span>
+            </p>
+            <ShareBar url={url} code={code} copied={copied} onCopy={copyLink} />
           </div>
-          <h1 className="mt-4 text-4xl font-black leading-tight tracking-[-0.04em] md:text-[56px] md:leading-[62px]">
+          <h1 className="mt-4 text-[32px] font-black leading-[38px] tracking-[-0.04em] md:text-[56px] md:leading-[62px]">
             {header.title}{" "}
             <span className="relative inline-block">
               {header.marked}
               <span className="absolute -bottom-1 left-0 h-1 w-full -rotate-[0.5deg] rounded-sm bg-lavender" />
             </span>
           </h1>
-          <p className="mt-3 text-muted">{header.sub}</p>
+          <p className="mt-3 hidden text-muted sm:block">{header.sub}</p>
           <span className="absolute right-0 top-20 hidden h-12 -rotate-5 items-center rounded-3xl bg-lavender px-6 text-sm font-medium text-background xl:flex">
             {header.sticker}
           </span>
@@ -217,6 +220,10 @@ function BothIn({ me, myItems, myGenres, friend, friendItems }) {
   const mineSet = new Set([...myGenres.top, ...myGenres.also]);
   const inSync = [...friendGenres.top, ...friendGenres.also].filter((g) => mineSet.has(g)).length;
 
+  // phones show one section at a time (Figma frame 12); bigger screens show everything
+  const [tab, setTab] = useState("together");
+  const showOn = (name) => (tab === name ? "" : "hidden md:block");
+
   let watchMessage = null;
   if (myItems.length < MIN_FOR_WATCH) {
     const left = MIN_FOR_WATCH - myItems.length;
@@ -226,26 +233,52 @@ function BothIn({ me, myItems, myGenres, friend, friendItems }) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 md:gap-8">
       <LiveMatch me={me} friend={friend.name} score={score} sharedCount={shared.length} genresInSync={inSync} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <MemberPanel name={me} items={myItems} editable />
-        <MemberPanel name={friend.name} items={friendItems} genres={friendGenres} />
+      {/* You / Sam / Together tabs (phones only) */}
+      <div role="tablist" className="grid grid-cols-3 gap-2 md:hidden">
+        {[
+          { id: "you", label: "You" },
+          { id: "friend", label: friend.name },
+          { id: "together", label: "Together" },
+        ].map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id)}
+            className={`h-10 truncate rounded-[20px] px-3 text-sm font-medium transition ${
+              tab === t.id ? "bg-purple" : "border border-line"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      <BothLove items={shared} me={me} friend={friend.name} />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className={showOn("you")}>
+          <MemberPanel name={me} items={myItems} editable />
+        </div>
+        <div className={showOn("friend")}>
+          <MemberPanel name={friend.name} items={friendItems} genres={friendGenres} />
+        </div>
+      </div>
 
-      {watchMessage ? (
-        <section className="rounded-[28px] bg-surface p-8">
-          <h2 className="text-2xl font-semibold tracking-[-0.04em]">Watch together</h2>
-          <p className="mt-2 text-muted">{watchMessage}</p>
-        </section>
-      ) : (
-        <WatchTogether listA={myItems} listB={friendItems} genresA={myGenres} genresB={friendGenres} />
-      )}
+      <div className={`flex flex-col gap-8 ${showOn("together")}`}>
+        <BothLove items={shared} me={me} friend={friend.name} />
 
-      <section>
+        {watchMessage ? (
+          <EmptyState sticker title="Watch together">
+            {watchMessage}
+          </EmptyState>
+        ) : (
+          <WatchTogether listA={myItems} listB={friendItems} genresA={myGenres} genresB={friendGenres} />
+        )}
+      </div>
+
+      <section className={showOn("you")}>
         <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em]">Add more favorites</h2>
         <AddFavorites panel={null} />
       </section>
@@ -259,12 +292,9 @@ function PickedForYou({ items, genres }) {
   if (items.length < MIN_FOR_WATCH) {
     const left = MIN_FOR_WATCH - items.length;
     return (
-      <section className="rounded-[28px] bg-surface p-8">
-        <h2 className="text-2xl font-semibold tracking-[-0.04em]">Picked for you</h2>
-        <p className="mt-2 text-muted">
-          Add {left} more favorite{left === 1 ? "" : "s"} and we&apos;ll find something for you while you wait.
-        </p>
-      </section>
+      <EmptyState sticker title="Picked for you">
+        Add {left} more favorite{left === 1 ? "" : "s"} and we&apos;ll find something for you while you wait.
+      </EmptyState>
     );
   }
   return <WatchTogether listA={items} genresA={genres} solo />;

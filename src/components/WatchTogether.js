@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import PosterCard from "./PosterCard";
+import { Spinner, SkeletonPosters } from "./States";
 import { rankRecommendations, onePerFranchise, sharedTopGenres, interleave } from "@/lib/recommend";
 
 // "Watch together": asks /api/similar about every pick on both lists, adds
@@ -144,18 +145,20 @@ export default function WatchTogether({ listA, listB: otherList, genresA = {}, g
       </div>
 
       {loading && (
-        <div className="mt-4 flex items-center gap-3 text-sm text-muted">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-lavender border-t-transparent" />
-          {solo ? "Finding picks for you…" : "Finding picks for both of you…"}
+        <div className="mt-4">
+          <Spinner label={solo ? "Finding your next favorite…" : "Finding your next shared obsession…"} className="mb-4" />
+          <SkeletonPosters count={6} />
         </div>
       )}
 
       {status === "error" && (
-        <p className="mt-3 text-sm text-muted">Couldn&apos;t load recommendations. Try refreshing.</p>
+        <p className="mt-4 rounded-2xl border border-dashed border-line px-5 py-6 text-sm text-muted">
+          Couldn&apos;t load recommendations. Check your connection and refresh the page.
+        </p>
       )}
 
       {status === "done" && topKey === "" && (
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-4 rounded-2xl border border-dashed border-line px-5 py-6 text-sm text-muted">
           {type === "either"
             ? "No recommendations yet. Add a few more picks."
             : `No ${type === "tv" ? "shows" : "movies"} to suggest yet. Try Either, or add a few ${type === "tv" ? "shows" : "movies"} to your picks.`}
@@ -163,9 +166,10 @@ export default function WatchTogether({ listA, listB: otherList, genresA = {}, g
       )}
 
       {ranked.length > 0 && (
-        <div className="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
+        // phones: one swipeable row (Figma frame 12) · bigger screens: grid
+        <div className="-mx-5 mt-4 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6">
           {ranked.map((item) => (
-            <div key={item.id}>
+            <div key={item.id} className="w-[44%] shrink-0 snap-start sm:w-auto">
               <PosterCard item={item} />
               <p className="mt-[7px] text-xs font-medium text-lavender">{item.reason}</p>
             </div>

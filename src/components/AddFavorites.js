@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import PosterCard from "./PosterCard";
 import PicksPanel from "./PicksPanel";
+import { Spinner, SkeletonPosters } from "./States";
 
 const CHIPS = [
   { value: "all", label: "All" },
@@ -129,11 +130,19 @@ export default function AddFavorites({ panel = <PicksPanel /> }) {
           {searching ? `RESULTS FOR “${q.toUpperCase()}”` : "CURATED FOR YOU"}
         </p>
         {loading ? (
-          <p className="text-sm text-muted">
-            {searching ? "Searching…" : "Loading…"}
-          </p>
+          <>
+            <Spinner label={searching ? "Searching…" : "Finding things you might love…"} className="mb-4" />
+            <SkeletonPosters count={10} className="grid grid-cols-2 gap-x-[23px] gap-y-3 sm:grid-cols-3 md:grid-cols-5" />
+          </>
         ) : items.length === 0 ? (
-          <p className="text-sm text-muted">No results. Try another title.</p>
+          <div className="rounded-[28px] border border-dashed border-line px-6 py-10 text-center">
+            <p className="font-semibold">
+              {searching ? `Nothing called “${q}”… yet.` : "Nothing to show right now."}
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {searching ? "Check the spelling, or try another title." : "Try searching for a favorite instead."}
+            </p>
+          </div>
         ) : (
           <div className="grid grid-cols-2 gap-x-[23px] gap-y-3 sm:grid-cols-3 md:grid-cols-5">
             {items.map((item) => (

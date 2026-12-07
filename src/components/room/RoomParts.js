@@ -21,20 +21,47 @@ export function Avatar({ name, size = 40 }) {
   );
 }
 
-// Room / Share bar: the link, a Copy link button and a "Copied!" note
-export function ShareBar({ url, copied, onCopy }) {
+// Room / Share bar: the link, a Copy link button and a "Copied!" note.
+// On phones it shrinks to a code chip + copy icon (Figma frame 12).
+export function ShareBar({ url, code, copied, onCopy }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 md:gap-3">
       <span className="hidden h-12 max-w-[320px] items-center truncate rounded-3xl bg-elevated px-5 text-sm text-muted md:flex">
         {url.replace(/^https?:\/\//, "")}
       </span>
-      <button onClick={onCopy} className="h-12 rounded-3xl bg-elevated px-6 text-sm font-medium hover:bg-line">
+      {/* phones: code chip + icon */}
+      <span className="flex h-10 items-center rounded-[20px] border border-line px-4 text-sm tracking-[0.06em] md:hidden">
+        {code}
+      </span>
+      <button
+        onClick={onCopy}
+        aria-label="Copy room link"
+        className={`flex size-10 items-center justify-center rounded-full transition md:hidden ${
+          copied ? "bg-lime text-background" : "bg-elevated"
+        }`}
+      >
+        {copied ? "✓" : <CopyIcon />}
+      </button>
+      {/* bigger screens: full button + note */}
+      <button onClick={onCopy} className="hidden h-12 rounded-3xl bg-elevated px-6 text-sm font-medium hover:bg-line md:block">
         Copy link
       </button>
-      <span aria-live="polite" className={`text-xs font-medium text-lime transition ${copied ? "opacity-100" : "opacity-0"}`}>
+      <span
+        aria-live="polite"
+        className={`hidden text-xs font-medium text-lime transition md:inline ${copied ? "opacity-100" : "opacity-0"}`}
+      >
         Copied!
       </span>
     </div>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+    </svg>
   );
 }
 
@@ -44,9 +71,14 @@ export function NameModal({ code, others, onJoin }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
-    const clean = name.trim();
+    join(name);
+  }
+
+  // typed name, or a tap on someone already in the room ("Continue as Riley")
+  async function join(typed) {
+    const clean = typed.trim();
     if (!clean) return setError("Add a name so your friend knows it's you.");
     if (clean.length > 24) return setError("Keep it under 24 characters.");
     setSaving(true);
@@ -87,10 +119,22 @@ export function NameModal({ code, others, onJoin }) {
           {saving ? "Joining…" : <>Join the room&nbsp;&nbsp;↗</>}
         </button>
         {others.length > 0 && (
-          <div className="mt-5 flex items-center gap-3 text-sm text-muted">
-            <Avatar name={others[0].name} size={28} />
-            {others.map((m) => m.name).join(", ")} {others.length === 1 ? "is" : "are"} already here.
-            <span className="sr-only">Type the same name to continue as that person.</span>
+          <div className="mt-6 border-t border-line pt-5">
+            <p className="text-sm text-muted">Already in this room? Tap your name:</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {others.map((m) => (
+                <button
+                  key={m.name}
+                  type="button"
+                  disabled={saving}
+                  onClick={() => join(m.name)}
+                  className="flex h-10 items-center gap-2 rounded-[20px] bg-elevated pl-1.5 pr-4 text-sm font-medium hover:bg-line disabled:opacity-60"
+                >
+                  <Avatar name={m.name} size={28} />
+                  Continue as {m.name}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </form>
@@ -130,22 +174,22 @@ export function WaitingPanel({ onCopy, copied = false }) {
 // Room / Live match: both avatars, the score, and what you share
 export function LiveMatch({ me, friend, score, sharedCount, genresInSync }) {
   return (
-    <section className="flex flex-wrap items-center gap-6 rounded-[28px] bg-surface px-6 py-5">
+    <section className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[28px] bg-surface px-5 py-4 md:px-6 md:py-5">
       <div className="flex -space-x-2">
-        <Avatar name={me} size={48} />
-        <Avatar name={friend} size={48} />
+        <Avatar name={me} size={40} />
+        <Avatar name={friend} size={40} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium uppercase text-lavender">
+        <p className="truncate text-xs font-medium uppercase text-lavender">
           You + {friend}
         </p>
-        <p className="mt-1 text-muted">
+        <p className="mt-1 text-xs text-muted md:text-base">
           {sharedCount} shared favorite{sharedCount === 1 ? "" : "s"} · {genresInSync} genre
           {genresInSync === 1 ? "" : "s"} in sync
         </p>
       </div>
-      <p className="text-6xl font-semibold tracking-[-0.04em] text-lime md:text-7xl">{score}%</p>
-      <span className="flex h-9 items-center gap-2 rounded-2xl bg-elevated px-3 text-xs font-medium text-muted">
+      <p className="text-5xl font-semibold tracking-[-0.04em] text-lime md:text-7xl">{score}%</p>
+      <span className="hidden h-9 items-center gap-2 rounded-2xl bg-elevated px-3 text-xs font-medium text-muted md:flex">
         <span className="size-2 animate-pulse rounded-full bg-lime" /> Updates live
       </span>
     </section>
@@ -233,7 +277,7 @@ export function BothLove({ items, me, friend }) {
           {items.length === 0 ? "No overlaps yet. Give it a minute." : `${items.length} very good overlap${items.length === 1 ? "" : "s"}.`}
         </p>
       </div>
-      <div className="flex gap-4 overflow-x-auto pb-1">
+      <div className="flex min-w-0 gap-4 overflow-x-auto pb-1">
         {items.map((item) => (
           <div key={item.id} className="flex w-[230px] shrink-0 items-center gap-3 rounded-2xl bg-surface p-2">
             <div className="relative h-[66px] w-11 shrink-0 overflow-hidden rounded-lg bg-elevated">
@@ -254,10 +298,11 @@ export function BothLove({ items, me, friend }) {
 }
 
 // 11 · Room states: loading, not found, couldn't load
-export function RoomMessage({ title, children, action }) {
+export function RoomMessage({ eyebrow, title, children, action }) {
   return (
-    <main className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center px-6 py-24">
-      <div className="w-full max-w-[588px] rounded-[28px] bg-surface p-10 text-center">
+    <main className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center px-5 py-24">
+      <div className="w-full max-w-[588px] rounded-[28px] bg-surface p-8 text-center md:p-10">
+        {eyebrow && <p className="mb-3 text-xs font-medium text-lavender">{eyebrow}</p>}
         <h1 className="text-[32px] font-semibold leading-10 tracking-[-0.04em]">{title}</h1>
         <div className="mt-3 text-muted">{children}</div>
         {action}
@@ -272,7 +317,7 @@ export function BackToStart() {
       href="/room"
       className="mt-8 inline-flex h-12 items-center rounded-3xl bg-purple px-8 text-sm font-medium hover:bg-purple/85"
     >
-      Start or join a room&nbsp;&nbsp;↗
+      Start a new room&nbsp;&nbsp;↗
     </Link>
   );
 }
