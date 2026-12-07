@@ -2,7 +2,7 @@
 
 **Find what to watch — together.** You and a friend each add favorite movies and shows. Taste Matcher scores how well your tastes line up and picks something you'll both like.
 
-**Live:** [taste-matcher.vercel.app](https://taste-matcher.vercel.app)
+**Live:** [taste-matcher.vercel.app](https://taste-matcher.vercel.app) · **Roadmap:** [project board](https://github.com/users/rileysurratt/projects/6)
 
 ![Home page](docs/screenshots/home.png)
 
@@ -73,6 +73,8 @@ supabase/
 ```
 
 ## Roadmap
+
+Follow progress on the [public project board](https://github.com/users/rileysurratt/projects/6).
 
 - **v2.0**: accounts (email + Google), a saved profile you can reuse in any room, title details (description, trailer, where to stream), a tappable "why this pick" badge, and Taste Twins.
 - **v3.0**: groups of 3–5, swipe mode, smarter matching from plot descriptions.
