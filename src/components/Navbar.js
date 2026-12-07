@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import Logo from "./Logo";
 
 const Links = [
   { href: "/", label: "Home" },
@@ -21,7 +22,7 @@ export default function Navbar() {
     // 3 columns: logo | links (always centered) | icons + Rooms
     <nav className="relative mx-auto grid h-20 w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-5 md:h-22 md:px-20">
       <Link href="/" className="flex items-center gap-2 justify-self-start md:gap-3">
-        <span className="text-2xl leading-10 text-lavender md:text-[32px]">◉</span>
+        <Logo className="size-7 md:size-9" />
         <span className="whitespace-nowrap text-lg font-semibold tracking-[-0.04em] md:text-2xl">
           taste matcher
         </span>
