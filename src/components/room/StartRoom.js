@@ -37,8 +37,8 @@ export default function StartRoom() {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <section className="flex min-h-[354px] flex-col rounded-[28px] bg-surface p-8">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <section className="flex min-h-[300px] flex-col rounded-[28px] bg-surface p-6 md:min-h-[354px] md:p-8">
         <p className="text-xs font-medium text-lavender">01 / START SOMETHING GOOD</p>
         <h2 className="mt-4 text-[32px] font-semibold leading-10 tracking-[-0.04em]">Create a room</h2>
         <p className="mt-4 text-muted">
@@ -58,7 +58,7 @@ export default function StartRoom() {
         </div>
       </section>
 
-      <section className="flex min-h-[354px] flex-col rounded-[28px] bg-surface p-8">
+      <section className="flex min-h-[300px] flex-col rounded-[28px] bg-surface p-6 md:min-h-[354px] md:p-8">
         <p className="text-xs font-medium text-lavender">02 / GOT AN INVITE?</p>
         <h2 className="mt-4 text-[32px] font-semibold leading-10 tracking-[-0.04em]">Join a room</h2>
         <p className="mt-4 text-muted">
